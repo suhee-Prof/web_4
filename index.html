@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>연애 스타일 테스트</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .selected {
+      background: linear-gradient(135deg, #ff6ec4, #7873f5);
+      color: white;
+      transform: scale(1.05);
+      transition: all 0.2s ease;
+    }
+    .option {
+      transition: all 0.2s ease;
+    }
+    .option:active {
+      transform: scale(0.95);
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-pink-50 flex items-center justify-center min-h-screen">
+
+<canvas id="confetti"></canvas>
+
+<div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+  <h1 class="text-2xl font-bold text-center mb-4">💖 연애 스타일 테스트</h1>
+  <div id="quiz"></div>
+  <button id="nextBtn" class="mt-4 w-full bg-pink-500 text-white py-2 rounded-xl">다음</button>
+</div>
+
+<script>
+const questions = [
+  { q: "데이트 계획은 누가 세워야 할까?", a: [
+    { text: "내가 주도한다", type: "L" },
+    { text: "상대가 리드해줬으면 좋겠다", type: "D" }
+  ]},
+  { q: "연락 스타일은?", a: [
+    { text: "자주 연락", type: "A" },
+    { text: "필요할 때만", type: "I" }
+  ]},
+  { q: "싸웠을 때 나는?", a: [
+    { text: "바로 풀고 싶다", type: "A" },
+    { text: "시간이 필요하다", type: "I" }
+  ]},
+  { q: "연애에서 중요한 건?", a: [
+    { text: "설렘과 감정", type: "E" },
+    { text: "안정감", type: "S" }
+  ]},
+  { q: "이상적인 데이트는?", a: [
+    { text: "활동적", type: "E" },
+    { text: "조용한 시간", type: "S" }
+  ]}
+];
+
+let current = 0;
+let score = {};
+let selectedType = null;
+
+function showQuestion() {
+  selectedType = null;
+  const q = questions[current];
+  document.getElementById("quiz").innerHTML = `
+    <h2 class="text-lg mb-4">${q.q}</h2>
+    ${q.a.map((ans, i) => `
+      <button onclick="select(this, '${ans.type}')" class="option block w-full mb-2 bg-gray-100 p-2 rounded-xl">${ans.text}</button>
+    `).join("")}
+  `;
+}
+
+function select(el, type) {
+  document.querySelectorAll('.option').forEach(btn => btn.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedType = type;
+}
+
+document.getElementById("nextBtn").onclick = () => {
+  if (!selectedType) return alert("하나를 선택해주세요!");
+
+  score[selectedType] = (score[selectedType] || 0) + 1;
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+};
+
+function showResult() {
+  let result = "";
+  let match = "";
+
+  if ((score.L || 0) > (score.D || 0)) {
+    result = "🔥 주도형 연애";
+    match = "💖 배려형 & 안정형";
+  } else if ((score.A || 0) > (score.I || 0)) {
+    result = "💬 애정표현형";
+    match = "💖 공감형";
+  } else if ((score.E || 0) > (score.S || 0)) {
+    result = "✨ 감성형";
+    match = "💖 현실형";
+  } else {
+    result = "🌿 안정형";
+    match = "💖 활발형";
+  }
+
+  document.getElementById("quiz").innerHTML = `
+    <h2 class="text-xl font-bold mb-4">결과</h2>
+    <p class="mb-2">당신의 연애 스타일은</p>
+    <p class="text-2xl mb-4">${result}</p>
+    <p>궁합이 잘 맞는 스타일</p>
+    <p class="text-lg mt-2">${match}</p>
+    <button onclick="location.reload()" class="mt-4 bg-pink-500 text-white py-2 px-4 rounded-xl">다시하기</button>
+  `;
+
+  document.getElementById("nextBtn").style.display = "none";
+  launchConfetti();
+}
+
+// 🎉 간단한 폭죽 효과
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pieces = [];
+  for (let i = 0; i < 150; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 6 + 2,
+      d: Math.random() * 50
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ff6ec4";
+    pieces.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    update();
+  }
+
+  function update() {
+    pieces.forEach(p => {
+      p.y += Math.cos(p.d) + 1;
+      p.x += Math.sin(p.d);
+      if (p.y > canvas.height) p.y = 0;
+    });
+  }
+
+  setInterval(draw, 20);
+}
+
+showQuestion();
+</script>
+</body>
+</html>
